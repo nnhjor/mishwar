@@ -1,0 +1,6 @@
+{
+  "name": "mishwar",
+  "compatibility_date": "2026-12-01",
+  "account_id": "edfb1c3600c244d78181963c3fa5da88",
+  "assets": { "directory": "./dist" }
+}
