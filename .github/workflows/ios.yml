@@ -1,0 +1,29 @@
+name: ios
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      MISHWAR_KEY: ${{ secrets.MISHWAR_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/crypt.mjs decrypt-tree
+      - working-directory: app
+        run: npm ci --no-audit --no-fund > /dev/null
+      - working-directory: app
+        run: npx expo prebuild -p ios --clean --no-install > /dev/null && cd ios && pod install > /dev/null
+      - working-directory: app/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Mishwar.xcworkspace -scheme Mishwar -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build -quiet 2>&1 | grep -E "error:|BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/Mishwar.app
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Mishwar.app Payload/
+          zip -qry ../../mishwar.ipa Payload
+      - run: node tools/crypt.mjs encrypt-file mishwar.ipa mishwar.ipa.enc && rm mishwar.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: mishwar-ipa-encrypted, path: mishwar.ipa.enc, retention-days: 3 }

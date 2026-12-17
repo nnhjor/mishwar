@@ -1,0 +1,6 @@
+* text=auto
+app/** filter=mcrypt diff=mcrypt -text
+dist/** filter=mcrypt diff=mcrypt -text
+tests/** filter=mcrypt diff=mcrypt -text
+extract.py filter=mcrypt diff=mcrypt -text
+README.md filter=mcrypt diff=mcrypt -text
