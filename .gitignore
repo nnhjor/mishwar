@@ -4,3 +4,4 @@ app/android/
 app/.expo/
 *.ipa
 *.ipa.enc
+build/
